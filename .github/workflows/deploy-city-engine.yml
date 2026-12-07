@@ -9,19 +9,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: city-engine-pages-build
+  group: github-pages
   cancel-in-progress: false
 
 jobs:
-  build-and-publish:
+  build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - name: Check out Round 2 source
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -38,50 +34,47 @@ jobs:
           VITE_BASE_PATH: /Dunzo-City-Engine/
           VITE_ROUND_ONE_URL: https://goyal-0174.github.io/Dunzo-Case-study/
 
-      - name: Promote the City Engine entry and verify production assets
+      - name: Prepare and verify the Pages artifact
         run: |
           cp dist/city-engine-entry.html dist/index.html
           mkdir -p dist/city-engine
           cp dist/city-engine-entry.html dist/city-engine/index.html
           node --input-type=module <<'NODE'
           import { existsSync, readFileSync } from 'node:fs';
-          const html = readFileSync('dist/index.html', 'utf8');
-          if (!html.includes('id="city-engine-root"')) throw new Error('Built homepage is not the City Engine entry');
-          const refs = [...html.matchAll(/(?:src|href)="(\/Dunzo-City-Engine\/assets\/[^\"]+)"/g)].map((m) => m[1]);
-          if (refs.length < 2) throw new Error(`Expected production JS and CSS references, got ${refs.length}`);
-          for (const ref of refs) {
-            const file = `dist/${ref.replace('/Dunzo-City-Engine/', '')}`;
-            if (!existsSync(file)) throw new Error(`Missing production asset: ${file}`);
+          for (const entry of ['dist/index.html', 'dist/city-engine/index.html']) {
+            const html = readFileSync(entry, 'utf8');
+            if (!html.includes('id="city-engine-root"')) throw new Error(`Not a City Engine entry: ${entry}`);
+            const refs = [...html.matchAll(/(?:src|href)="(\/Dunzo-City-Engine\/assets\/[^\"]+)"/g)].map((m) => m[1]);
+            if (refs.length < 2) throw new Error(`Expected production JS and CSS references in ${entry}`);
+            for (const ref of refs) {
+              const file = `dist/${ref.replace('/Dunzo-City-Engine/', '')}`;
+              if (!existsSync(file)) throw new Error(`Missing production asset: ${file}`);
+            }
+            console.log(`Verified ${entry} and ${refs.length} local production JS/CSS assets.`);
           }
-          console.log(`Verified City Engine homepage and ${refs.length} local production JS/CSS assets.`);
           NODE
-          test -s dist/city-engine/index.html
-          test -s dist/city-engine-entry.html
-          test -f dist/.nojekyll
           test -s dist/assets/maplibre-gl-worker.mjs
+          test -f dist/.nojekyll
 
-      - name: Publish generated assets to the configured Pages root
-        run: |
-          cp dist/index.html index.html
-          rm -rf assets
-          mkdir -p assets city-engine
-          cp -a dist/assets/. assets/
-          cp dist/city-engine/index.html city-engine/index.html
-          cp dist/.nojekyll .nojekyll
-          cat > manus-routes.json <<'JSON'
-          {
-            "routes": [
-              { "path": "/", "title": "Dunzo: The City Engine" },
-              { "path": "/city-engine/", "title": "Dunzo: The City Engine" }
-            ]
-          }
-          JSON
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f index.html city-engine/index.html assets manus-routes.json .nojekyll
-          if git diff --cached --quiet; then
-            echo "Production output is already current."
-          else
-            git commit -m "Publish City Engine production build [skip ci]"
-            git push origin HEAD:main
-          fi
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the production site artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

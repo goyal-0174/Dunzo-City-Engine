@@ -20,7 +20,7 @@ mkdir -p dist/city-engine
 cp dist/city-engine-entry.html dist/city-engine/index.html
 ```
 
-GitHub Pages for this repository serves the `main` branch root. Vite builds from the preserved `city-engine-entry.html` source template, which is not overwritten by the publishing workflow. The workflow in `.github/workflows/deploy-city-engine.yml` verifies the generated entry and its production bundles, then promotes the compiled output to both `dist/index.html` and `dist/city-engine/index.html`. The build also copies MapLibre's separately packaged module worker into `dist/assets/`; vector and GeoJSON layers cannot finish loading without it. Only compiled HTML, bundles and required assets are published, not the source `src/` entry.
+GitHub Pages is published by GitHub Actions, not directly from the `main` branch root. On pushes to `main` (or a manual workflow dispatch), `.github/workflows/deploy-city-engine.yml` installs dependencies, builds from the preserved `city-engine-entry.html` source template, promotes the compiled entry to both `dist/index.html` and `dist/city-engine/index.html`, and verifies the production JS/CSS assets and MapLibre module worker. It then uploads `dist/` with `actions/upload-pages-artifact` and deploys it to the `github-pages` environment with `actions/deploy-pages`. Only the compiled site and required assets are in the Pages artifact, not the source `src/` entry.
 
 The City Engine's “Round 1 Case” link points to the preserved original site: <https://goyal-0174.github.io/Dunzo-Case-study/>.
 
