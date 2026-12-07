@@ -268,9 +268,13 @@ export default function CityMap({ stage, selectedClusterId, reducedMotion, onUse
             });
             map.on('mouseenter', 'city-engine-catchment-fill', () => { map.getCanvas().style.cursor = 'pointer'; });
             map.on('mouseleave', 'city-engine-catchment-fill', () => { map.getCanvas().style.cursor = ''; });
-            map.on('dragstart', () => callbacksRef.current.onUserAction?.());
-            map.on('rotatestart', () => callbacksRef.current.onUserAction?.());
-            map.on('pitchstart', () => callbacksRef.current.onUserAction?.());
+            const pauseForManualCameraGesture = (event) => {
+              // Guided flyTo camera transitions also emit these events; only user gestures carry originalEvent.
+              if (event.originalEvent) callbacksRef.current.onUserAction?.();
+            };
+            map.on('dragstart', pauseForManualCameraGesture);
+            map.on('rotatestart', pauseForManualCameraGesture);
+            map.on('pitchstart', pauseForManualCameraGesture);
             map.getCanvas().addEventListener('wheel', callbacksRef.current.onUserAction, { passive: true });
             map.getCanvas().addEventListener('touchstart', callbacksRef.current.onUserAction, { passive: true });
             containerRef.current?.addEventListener('pointerdown', (event) => {
