@@ -10,8 +10,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        main: fileURLToPath(new URL('index.html', projectRoot)),
-        cityEngine: fileURLToPath(new URL('city-engine/index.html', projectRoot)),
+        cityEngine: fileURLToPath(new URL('city-engine-entry.html', projectRoot)),
       },
     },
   },

@@ -6,7 +6,8 @@ A standalone Round 2 interactive Bengaluru fulfilment-network experience. This r
 
 ```sh
 npm ci
-npm run dev
+VITE_BASE_PATH=/ npm run dev
+# Open http://localhost:5173/city-engine-entry.html
 ```
 
 ## Build and publish
@@ -14,10 +15,12 @@ npm run dev
 ```sh
 VITE_BASE_PATH=/Dunzo-City-Engine/ \
 VITE_ROUND_ONE_URL=https://goyal-0174.github.io/Dunzo-Case-study/ npm run build
-cp dist/city-engine/index.html dist/index.html
+cp dist/city-engine-entry.html dist/index.html
+mkdir -p dist/city-engine
+cp dist/city-engine-entry.html dist/city-engine/index.html
 ```
 
-GitHub Pages for this repository serves the `main` branch root. The independent Actions workflow in `.github/workflows/deploy-city-engine.yml` builds the JavaScript project, verifies the generated City Engine entry and its production bundles, and updates the root publishing files with the compiled output. The build also copies MapLibre's separately packaged module worker into `dist/assets/`; vector and GeoJSON layers cannot finish loading without it. It does not publish the source `src/` entry as the website. The `/city-engine/` route is also retained.
+GitHub Pages for this repository serves the `main` branch root. Vite builds from the preserved `city-engine-entry.html` source template, which is not overwritten by the publishing workflow. The workflow in `.github/workflows/deploy-city-engine.yml` verifies the generated entry and its production bundles, then promotes the compiled output to both `dist/index.html` and `dist/city-engine/index.html`. The build also copies MapLibre's separately packaged module worker into `dist/assets/`; vector and GeoJSON layers cannot finish loading without it. Only compiled HTML, bundles and required assets are published, not the source `src/` entry.
 
 The City Engine's “Round 1 Case” link points to the preserved original site: <https://goyal-0174.github.io/Dunzo-Case-study/>.
 

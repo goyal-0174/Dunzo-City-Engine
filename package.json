@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/copy-maplibre-worker.mjs",
-    "lint": "oxlint",
+    "lint": "oxlint src scripts vite.config.js",
     "preview": "vite preview"
   },
   "dependencies": {
