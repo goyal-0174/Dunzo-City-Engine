@@ -18,7 +18,7 @@ const STAGES = [
   { id: 6, name: 'Replicate', eyebrow: '06 / REPLICATE', title: 'Prove cluster profitability. Then replicate.', copy: 'A positive model is a gate to validation—not a promise that the next cluster will work.' },
 ];
 
-const ROUND_ONE_HOME = import.meta.env.BASE_URL || '/';
+const ROUND_ONE_HOME = import.meta.env.VITE_ROUND_ONE_URL || import.meta.env.BASE_URL || '/';
 
 function useReducedMotionPreference() {
   const [reduced, setReduced] = useState(false);

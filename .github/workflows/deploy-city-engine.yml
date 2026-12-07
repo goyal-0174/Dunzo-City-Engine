@@ -36,6 +36,7 @@ jobs:
         run: npm run build
         env:
           VITE_BASE_PATH: /Dunzo-City-Engine/
+          VITE_ROUND_ONE_URL: https://goyal-0174.github.io/Dunzo-Case-study/
 
       - name: Promote the City Engine entry and verify production assets
         run: |
@@ -54,6 +55,7 @@ jobs:
           NODE
           test -s dist/city-engine/index.html
           test -f dist/.nojekyll
+          test -s dist/assets/maplibre-gl-worker.mjs
 
       - name: Publish generated assets to the configured Pages root
         run: |
