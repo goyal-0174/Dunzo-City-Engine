@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 const projectRoot = new URL('.', import.meta.url);
 
 export default defineConfig({
-  base: process.env.VITE_BASE_PATH || '/Dunzo-Case-study/',
+  base: process.env.VITE_BASE_PATH || '/Dunzo-City-Engine/',
   plugins: [react()],
   build: {
     rollupOptions: {

@@ -1,6 +1,6 @@
-# Dunzo - Case study
+# Dunzo — The City Engine
 
-An interactive five-chapter case study exploring Dunzo's rise, challenges, and a proposed revival strategy.
+A standalone Round 2 interactive Bengaluru fulfilment-network experience. The City Engine is the default page in this repository; the original Round 1 GitHub repository and its deployment remain independent.
 
 ## Run locally
 
@@ -12,7 +12,12 @@ npm run dev
 ## Build for GitHub Pages
 
 ```sh
-npm run build
+VITE_BASE_PATH=/Dunzo-City-Engine/ npm run build
+cp dist/city-engine/index.html dist/index.html
 ```
 
-The GitHub Actions workflow in `.github/workflows/deploy.yml` publishes the generated `dist` folder. The Vite base path is configured for the `Dunzo-Case-study` repository name.
+The independent workflow in `.github/workflows/deploy-city-engine.yml` builds the project, places the City Engine page at the deployment root and publishes the complete `dist` directory. The additional `/city-engine/` route is retained. The public site is served at:
+
+<https://goyal-0174.github.io/Dunzo-City-Engine/>
+
+The map uses OSM-derived geography and CARTO tiles; proposed facility pins, catchments, flows and all financial inputs/results are clearly presented as simulation assumptions. See `src/city-engine/SOURCES.md` for geographic data notes.
